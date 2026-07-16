@@ -9,3 +9,19 @@ rustflags = ["-C", "link-arg=/STACK:8388608", "-C", "link-arg=/arm64hazardfree"]
 
 [target.'cfg(all(windows, target_env = "gnu"))']
 rustflags = ["-C", "link-arg=-Wl,--stack,8388608"]
+
+[target.riscv64gc-unknown-linux-musl]
+linker = "riscv64-linux-musl-gcc"
+rustflags = [
+    "-C", "link-arg=-static",
+    "-C", "link-arg=-lm",
+    "-C", "target-feature=+crt-static",
+    "-C", "linker-plugin-lto=no",
+    "-C", "debuginfo=0"
+]
+
+[env]
+CFLAGS_riscv64gc_unknown_linux_musl = "-g0"
+OPENSSL_DIR = "/home/work/openssl-musl"
+OPENSSL_NO_PKG_CONFIG = "1"
+OPENSSL_STATIC = "1"

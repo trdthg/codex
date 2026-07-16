@@ -8,12 +8,21 @@ pub fn bazel_target() -> &'static str {
 
 /// Returns the embedded V8 version.
 #[must_use]
+#[cfg(not(all(target_arch = "riscv64", target_env = "musl")))]
 pub fn embedded_v8_version() -> &'static str {
     v8::V8::get_version()
 }
 
+/// Returns that V8 is unavailable for RISC-V musl builds.
+#[must_use]
+#[cfg(all(target_arch = "riscv64", target_env = "musl"))]
+pub fn embedded_v8_version() -> &'static str {
+    "unavailable"
+}
+
 /// Returns whether the linked V8 library was built with the in-process sandbox.
 #[must_use]
+#[cfg(not(all(target_arch = "riscv64", target_env = "musl")))]
 pub fn linked_v8_has_sandbox() -> bool {
     unsafe extern "C" {
         fn v8__V8__IsSandboxEnabled() -> bool;
@@ -23,7 +32,14 @@ pub fn linked_v8_has_sandbox() -> bool {
     unsafe { v8__V8__IsSandboxEnabled() }
 }
 
-#[cfg(test)]
+/// Returns that the unavailable RISC-V musl V8 backend has no sandbox.
+#[must_use]
+#[cfg(all(target_arch = "riscv64", target_env = "musl"))]
+pub fn linked_v8_has_sandbox() -> bool {
+    false
+}
+
+#[cfg(all(test, not(all(target_arch = "riscv64", target_env = "musl"))))]
 mod tests {
     use pretty_assertions::assert_eq;
     use std::sync::Once;

@@ -20,7 +20,12 @@ fn main() {
     }
 
     let target_os = env::var("CARGO_CFG_TARGET_OS").unwrap_or_default();
-    if target_os != "linux" || env::var_os("CODEX_SKIP_BWRAP_BUILD").is_some() {
+    let target_arch = env::var("CARGO_CFG_TARGET_ARCH").unwrap_or_default();
+    let target_env = env::var("CARGO_CFG_TARGET_ENV").unwrap_or_default();
+    if target_os != "linux"
+        || (target_arch == "riscv64" && target_env == "musl")
+        || env::var_os("CODEX_SKIP_BWRAP_BUILD").is_some()
+    {
         return;
     }
 
